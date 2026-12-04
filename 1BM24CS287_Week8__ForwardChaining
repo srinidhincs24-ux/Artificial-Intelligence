@@ -1,0 +1,52 @@
+facts = {
+    ("American", "Robert"),
+    ("Missile", "T1"),
+    ("Owns", "A", "T1"),
+    ("Enemy", "A", "America")
+}
+
+def forward_chaining(facts):
+    while True:
+        new_facts = set()
+
+        for f in facts:
+            if f[0] == "Missile":
+                new_facts.add(("Weapon", f[1]))
+
+            if f[0] == "Enemy" and f[2] == "America":
+                new_facts.add(("Hostile", f[1]))
+
+        for f in facts:
+            if f[0] == "Missile":
+                x = f[1]
+                if ("Owns", "A", x) in facts:
+                    new_facts.add(("Sells", "Robert", x, "A"))
+
+        for f in facts:
+            if f[0] == "Sells":
+                p, q, r = f[1], f[2], f[3]
+
+                if (("American", p) in facts and
+                    ("Weapon", q) in facts and
+                    ("Hostile", r) in facts):
+                    new_facts.add(("Criminal", p))
+
+        new_facts -= facts
+
+        if not new_facts:
+            break
+
+        facts.update(new_facts)
+
+    return facts
+
+result = forward_chaining(facts)
+
+print("Derived Facts:")
+for fact in sorted(result):
+    print(fact)
+
+if ("Criminal", "Robert") in result:
+    print("\nGoal Proved: Robert is Criminal")
+else:
+    print("\nGoal Not Proved")
